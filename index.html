@@ -279,6 +279,13 @@
   .timeline-content-inner p:last-child { margin-bottom: 0; }
   .timeline-img { width: 100%; height: 300px; border-radius: 8px; overflow: hidden; margin-bottom: 20px; background: var(--border); position: relative; }
   .timeline-img img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+  /* История без фотографий: текстовые блоки используют больше ширины. */
+  #history .history-timeline { max-width: 1120px; }
+  #history .timeline-content-inner { padding: 28px 32px; }
+  @media (max-width: 600px) {
+    #history .timeline-content-inner { padding: 20px; }
+  }
+
 
   .tabs-container { margin-bottom: 40px; }
   .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -661,6 +668,15 @@
   footer{
     position: relative; text-align:center; color: var(--text-dim); font-size:14.5px;
     line-height:1.8; margin-top: 50px; overflow: hidden; background: var(--bg);
+    isolation: isolate;
+  }
+  footer::before {
+    content: ""; position: absolute; z-index: 0; pointer-events: none;
+    width: min(760px, 90vw); height: 240px; left: 50%; top: -150px;
+    transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+      rgba(56,189,248,.16) 0%, rgba(201,123,39,.09) 38%, transparent 72%);
+    filter: blur(18px);
   }
   .footer-content { padding: 50px 24px 40px; position: relative; z-index: 2; }
   .bottom-branch { width: 100%; height: 150px; margin-top: -30px; position: relative; z-index: 1; }
@@ -707,21 +723,21 @@
   body { background: #050505 !important; background-image: none !important; }
   body.light-theme { background: #f4f7fb !important; background-image: none !important; filter: none !important; }
 
-  /* Небольшой флаг в правом верхнем углу шапки. */
+  /* Компактный флаг России с аккуратной рамкой. */
   .hero { background: #050505 !important; }
   .hero-flag {
-    position: absolute; top: 24px; left: 28px; z-index: 5;
-    width: 58px; height: 39px; border-radius: 3px; overflow: hidden;
+    position: absolute; top: 18px; left: 18px; z-index: 5;
+    width: 44px; height: 30px; border-radius: 4px; overflow: hidden;
     display: flex; flex-direction: column;
-    box-shadow: 0 2px 10px rgba(0,0,0,.45);
-    border: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 2px 9px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.22);
+    border: 1px solid rgba(255,255,255,.55);
   }
   .hero-flag span { display: block; flex: 1; width: 100%; }
   .hero-flag .flag-white { background: #fff; }
   .hero-flag .flag-blue { background: #0039a6; }
   .hero-flag .flag-red { background: #d52b1e; }
   @media (max-width: 600px) {
-    .hero-flag { top: 16px; left: 16px; width: 48px; height: 32px; }
+    .hero-flag { top: 14px; left: 14px; width: 40px; height: 27px; }
     .hero { padding-top: 100px; }
   }
 
@@ -758,7 +774,36 @@
   .pwa-install-btn:hover { background:rgba(201,123,39,.12); }
 
   .smoke-layer { display: none !important; }
-    </style>
+    
+  /* Флаг закреплён именно в левом верхнем углу шапки (#hero-section). */
+  #hero-section { position: relative !important; }
+  #hero-section > .hero-flag {
+    position: absolute !important;
+    top: 12px !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 66px !important;
+    height: 45px !important;
+    transform: none !important;
+    margin: 0 !important;
+    z-index: 20 !important;
+  }
+  #hero-section > .hero-flag img,
+  #hero-section > .hero-flag svg {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  @media (max-width: 600px) {
+    #hero-section > .hero-flag {
+      top: 10px !important;
+      left: 10px !important;
+      width: 56px !important;
+      height: 38px !important;
+    }
+  }
+</style>
 </head>
 <body>
 
@@ -805,12 +850,11 @@
     </h2>
     <p class="section-lead">Как менялся облик территории на протяжении XX–XXI веков. Нажмите на год, чтобы узнать подробности.</p>
 
-    <div class="timeline">
+    <div class="timeline history-timeline">
       <div class="timeline-item active">
         <div class="timeline-header"><h3>Военное поле</h3><span class="year">до 1922</span><span class="icon">▼</span></div>
         <div class="timeline-body">
           <div class="timeline-content-inner">
-            <div class="timeline-img"><img src="images/oktyabrskoe-pole-history.jpg" alt="Историческая карта" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></div>
             <p>До 1921–1922 годов эта территория на северо-западе Москвы называлась Военным полем и являлась частью обширного Ходынского поля. С середины XIX века здесь располагались военные лагеря, части Московского гарнизона, учебные укрепления, артиллерийские склады и пушечные мишени. На поле проводились строевые смотры и военные учения.</p>
             <p>1 мая 1918 года здесь прошёл военный парад Красной армии, который принимал Владимир Ленин. Осенью 1914 года (в начале Первой мировой войны) солдаты построили здесь радиостанцию для связи с союзниками по Антанте. Позже она превратилась в Октябрьское военное радиополе с высокими антеннами.</p>
             <p>В 1907 году через поле прошла Московская окружная железная дорога, где архитектор Александр Померанцев построил вокзальное здание станции «Военное поле».</p>
@@ -822,7 +866,6 @@
         <div class="timeline-body">
           <div class="timeline-content-inner">
             <p>В 1921 году, в ознаменование 4-й годовщины Октябрьской революции, располагавшиеся в юго-восточной части Ходынского поля Николаевские казармы были переименованы в Октябрьские, так как в них размещалась 1-я запасная артиллерийская бригада, принимавшая активное участие в Октябрьском вооружённом восстании. Одновременно Ходынское поле было переименовано в Октябрьское. В дальнейшем под названием Октябрьское поле стали понимать только бывшее Военное поле.</p>
-            <div class="timeline-img" style="margin-top: 15px;"><img src="images/history-1921.jpg" alt="Октябрьское поле в 1921" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></div>
           </div>
         </div>
       </div>
@@ -849,7 +892,6 @@
             <p>В 1960–1970-х годах номерные улицы Октябрьского Поля получили имена советских военачальников и маршалов (Бирюзова, Конева, Соколовского, Тухачевского и др.).</p>
             <p>30 декабря 1972 года открылась станция метро «Октябрьское поле» (архитекторы Н. А. Алёшина, Л. Н. Зайцева). Станция отделана серым коелгинским мрамором и анодированным алюминием с революционной тематикой. Впервые в практике московского метростроения колонны станционного зала облицованы анодированным алюминием. Стены покрыты светлым мрамором, пол из гранита и мрамора.</p>
             <p>На месте старых деревянных строений и полей вырастают типовые панельные и блочные дома, район превращается в типичный спально-научный массив северо-запада столицы.</p>
-            <div class="timeline-img" style="margin-top: 15px;"><img src="images/history-now.jpg" alt="Октябрьское поле сейчас" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></div>
           </div>
         </div>
       </div>

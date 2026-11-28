@@ -2,13 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="История в названиях улиц и современная жизнь района Октябрьское Поле.">
 <title>История в названиях улиц: Октябрьское Поле</title>
-<meta name="theme-color" content="#0a101a">
-<link rel="apple-touch-icon" href="images/icon-192.png">
+<meta name="theme-color" content="#050505">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
@@ -191,14 +192,15 @@
   }
 
   .hero{
-    position:relative; z-index:1; min-height: 100vh;
+    position:relative; isolation:isolate; z-index:1; min-height: 100vh;
     display:flex; flex-direction:column; justify-content:center; align-items:center;
     text-align:center; padding: 100px 30px;
-    background: linear-gradient(rgba(10, 16, 26, 0.75), rgba(10, 16, 26, 0.85)), url('images/hero-bg.jpg') center/cover no-repeat;
-    background-attachment: fixed;
+    background: #050505;
     transition: min-height 0.8s cubic-bezier(0.4, 0, 0.2, 1), padding 0.8s ease;
   }
-  body.light-theme .hero { background: linear-gradient(rgba(244, 247, 251, 0.85), rgba(244, 247, 251, 0.95)), url('images/hero-bg.jpg') center/cover no-repeat; }
+  body.light-theme .hero { background: #050505; }
+  body.light-theme .hero h1 { background: linear-gradient(135deg, #ffffff 0%, var(--autumn-soft) 45%, var(--winter) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  body.light-theme .hero .subtitle { color: #e8eef7; }
   .hero.collapsed { min-height: 40vh; padding: 60px 30px; }
 
   .hero .hero-icon{ font-size: 50px; line-height:1; margin-bottom: 24px; display:flex; gap:20px; align-items:center; justify-content:center; transition: opacity 0.5s ease; }
@@ -701,7 +703,62 @@
     transition: all 0.2s ease;
   }
   .fav-item .fav-remove:hover { background: rgba(201,123,39,0.15); }
-</style>
+  /* Однотонный фон вместо фоновой фотографии. */
+  body { background: #050505 !important; background-image: none !important; }
+  body.light-theme { background: #f4f7fb !important; background-image: none !important; filter: none !important; }
+
+  /* Небольшой флаг в правом верхнем углу шапки. */
+  .hero { background: #050505 !important; }
+  .hero-flag {
+    position: absolute; top: 24px; left: 28px; z-index: 5;
+    width: 58px; height: 39px; border-radius: 3px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 2px 10px rgba(0,0,0,.45);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  .hero-flag span { display: block; flex: 1; width: 100%; }
+  .hero-flag .flag-white { background: #fff; }
+  .hero-flag .flag-blue { background: #0039a6; }
+  .hero-flag .flag-red { background: #d52b1e; }
+  @media (max-width: 600px) {
+    .hero-flag { top: 16px; left: 16px; width: 48px; height: 32px; }
+    .hero { padding-top: 100px; }
+  }
+
+  /* Встроенная Яндекс-карта: инверсия в тёмной теме, обычные цвета в светлой. */
+  body:not(.light-theme) .daily-map-container iframe {
+    filter: invert(90%) hue-rotate(180deg) brightness(95%) contrast(90%);
+  }
+  body.light-theme .daily-map-container iframe { filter: none; }
+
+  /* Осадки также видны внутри шапки, не перекрывая текст и кнопки. */
+  .hero-particle-field { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+  .hero-particle-field .particle { top:-35px; }
+  .hero > :not(.hero-particle-field) { position:relative; z-index:2; }
+
+  /* Ненавязчивая подсветка карточки после нажатия. */
+  .infra-card, .person-card, .route-card, .fact-card, .street-card, .timeline-item {
+    transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
+  }
+  .infra-card.is-tapped, .person-card.is-tapped, .route-card.is-tapped,
+  .fact-card.is-tapped, .street-card.is-tapped, .timeline-item.is-tapped {
+    border-color: var(--autumn-soft) !important;
+    box-shadow: 0 0 0 2px rgba(201,123,39,.18), 0 8px 26px rgba(201,123,39,.12);
+  }
+
+  /* Карта района загружается только после явного нажатия. */
+  .map-open-panel { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; min-height:260px; padding:32px; text-align:center; background:var(--bg-soft); border:1px solid var(--border); border-radius:var(--radius); }
+  .map-open-btn { display:inline-flex; align-items:center; gap:10px; padding:14px 28px; border:0; border-radius:999px; background:linear-gradient(135deg,var(--autumn),var(--autumn-soft)); color:#1a1200; font:600 16px var(--font-main); cursor:pointer; box-shadow:var(--shadow); transition:transform .2s, box-shadow .2s; }
+  .map-open-btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(201,123,39,.25); }
+  .map-container[hidden] { display:none !important; }
+  .pwa-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px; padding:24px; border-top:1px solid var(--border); background:var(--bg-soft); text-align:center; }
+  .pwa-qr { width:132px; height:132px; padding:8px; background:#fff; border-radius:12px; display:grid; place-items:center; }
+  .pwa-qr canvas, .pwa-qr img { max-width:100%; height:auto; }
+  .pwa-install-btn { border:1px solid var(--autumn-soft); background:transparent; color:var(--text); border-radius:999px; padding:10px 18px; font:600 14px var(--font-main); cursor:pointer; }
+  .pwa-install-btn:hover { background:rgba(201,123,39,.12); }
+
+  .smoke-layer { display: none !important; }
+    </style>
 </head>
 <body>
 
@@ -724,6 +781,8 @@
 <div id="particle-field" aria-hidden="true"></div>
 
 <header class="hero" id="hero-section">
+  <div class="hero-particle-field" id="hero-particle-field" aria-hidden="true"></div>
+  <div class="hero-flag" aria-label="Флаг России" title="Флаг России"><span class="flag-white"></span><span class="flag-blue"></span><span class="flag-red"></span></div>
   <div class="hero-icon" id="precip-controls">
     <span class="active-precip" data-type="leaf" title="Только листья">🍁</span>
     <span class="active-precip" data-type="snow" title="Только снег">❄</span>
@@ -1434,9 +1493,8 @@
       Карта района
     </h2>
     <p class="section-lead">Интерактивная карта Октябрьского Поля и окрестностей. Приближайте, отдаляйте и исследуйте инфраструктуру района.</p>
-    <div class="map-container">
-      <iframe src="https://yandex.ru/map-widget/v1/?ll=37.495325%2C55.793912&z=15.5" frameborder="0" allowfullscreen="true"></iframe>
-    </div>
+    <div class="map-open-panel" id="map-open-panel"><p>Интерактивная карта появится после нажатия на кнопку.</p><button class="map-open-btn" id="open-area-map" type="button">📍 Открыть карту района</button></div>
+    <div class="map-container" id="area-map-container" hidden></div>
   </section>
 
   <div class="garland" aria-hidden="true"></div>
@@ -1458,38 +1516,14 @@
   </section>
 
   <footer>
-    <div class="footer-content">2026</div>
-    <div class="bottom-branch" aria-hidden="true">
-      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="branchGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3e2723"/><stop offset="50%" stop-color="#5d4037"/><stop offset="100%" stop-color="#3e2723"/></linearGradient>
-          <linearGradient id="leafRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d84315"/><stop offset="100%" stop-color="#8e0000"/></linearGradient>
-          <linearGradient id="leafOrange" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff9800"/><stop offset="100%" stop-color="#e65100"/></linearGradient>
-          <linearGradient id="leafGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffc107"/><stop offset="100%" stop-color="#ff6f00"/></linearGradient>
-          <linearGradient id="leafBrown" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a1887f"/><stop offset="100%" stop-color="#5d4037"/></linearGradient>
-        </defs>
-        <path d="M-20,110 Q200,90 400,105 T800,100 T1100,115 T1460,95" stroke="url(#branchGrad)" stroke-width="8" fill="none" stroke-linecap="round"/>
-        <path d="M150,100 Q180,70 200,60" stroke="url(#branchGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M350,105 Q380,80 400,60" stroke="url(#branchGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M600,100 Q630,75 650,55" stroke="url(#branchGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M850,100 Q880,75 900,55" stroke="url(#branchGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M1050,110 Q1080,85 1100,65" stroke="url(#branchGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M1250,105 Q1280,80 1300,60" stroke="url(#branchGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <g transform="translate(140, 65) rotate(-15)"><path d="M0,0 L-8,-12 L-4,-12 L-12,-22 L-5,-20 L-8,-30 L0,-22 L8,-30 L5,-20 L12,-22 L4,-12 L8,-12 Z" fill="url(#leafRed)" stroke="#5a0000" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-25 M0,-8 L-7,-16 M0,-8 L7,-16" stroke="#5a0000" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(200, 55) rotate(20)"><path d="M0,0 Q-6,-5 -8,-12 Q-10,-18 -6,-22 Q-2,-26 0,-30 Q2,-26 6,-22 Q10,-18 8,-12 Q6,-5 0,0 Z" fill="url(#leafOrange)" stroke="#bf360c" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-28 M0,-10 L-5,-16 M0,-10 L5,-16 M0,-20 L-4,-24 M0,-20 L4,-24" stroke="#bf360c" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(280, 60) rotate(-30)"><path d="M0,0 L-8,-12 L-4,-12 L-12,-22 L-5,-20 L-8,-30 L0,-22 L8,-30 L5,-20 L12,-22 L4,-12 L8,-12 Z" fill="url(#leafGold)" stroke="#bf360c" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-25 M0,-8 L-7,-16 M0,-8 L7,-16" stroke="#bf360c" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(360, 65) rotate(10)"><path d="M0,0 Q-5,-8 -8,-15 Q-10,-20 -5,-25 Q-2,-28 0,-32 Q2,-28 5,-25 Q10,-20 8,-15 Q5,-8 0,0 Z" fill="url(#leafBrown)" stroke="#3e2723" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-30 M0,-12 L-4,-18 M0,-12 L4,-18" stroke="#3e2723" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(460, 60) rotate(-45)"><path d="M0,0 L-8,-12 L-4,-12 L-12,-22 L-5,-20 L-8,-30 L0,-22 L8,-30 L5,-20 L12,-22 L4,-12 L8,-12 Z" fill="url(#leafRed)" stroke="#5a0000" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-25 M0,-8 L-7,-16 M0,-8 L7,-16" stroke="#5a0000" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(550, 55) rotate(25)"><path d="M0,0 Q-6,-5 -8,-12 Q-10,-18 -6,-22 Q-2,-26 0,-30 Q2,-26 6,-22 Q10,-18 8,-12 Q6,-5 0,0 Z" fill="url(#leafOrange)" stroke="#bf360c" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-28 M0,-10 L-5,-16 M0,-10 L5,-16 M0,-20 L-4,-24 M0,-20 L4,-24" stroke="#bf360c" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(650, 60) rotate(-20)"><path d="M0,0 L-8,-12 L-4,-12 L-12,-22 L-5,-20 L-8,-30 L0,-22 L8,-30 L5,-20 L12,-22 L4,-12 L8,-12 Z" fill="url(#leafGold)" stroke="#bf360c" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-25 M0,-8 L-7,-16 M0,-8 L7,-16" stroke="#bf360c" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(750, 55) rotate(35)"><path d="M0,0 Q-5,-8 -8,-15 Q-10,-20 -5,-25 Q-2,-28 0,-32 Q2,-28 5,-25 Q10,-20 8,-15 Q5,-8 0,0 Z" fill="url(#leafBrown)" stroke="#3e2723" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-30 M0,-12 L-4,-18 M0,-12 L4,-18" stroke="#3e2723" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(850, 60) rotate(-10)"><path d="M0,0 L-8,-12 L-4,-12 L-12,-22 L-5,-20 L-8,-30 L0,-22 L8,-30 L5,-20 L12,-22 L4,-12 L8,-12 Z" fill="url(#leafRed)" stroke="#5a0000" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-25 M0,-8 L-7,-16 M0,-8 L7,-16" stroke="#5a0000" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(950, 65) rotate(20)"><path d="M0,0 Q-6,-5 -8,-12 Q-10,-18 -6,-22 Q-2,-26 0,-30 Q2,-26 6,-22 Q10,-18 8,-12 Q6,-5 0,0 Z" fill="url(#leafOrange)" stroke="#bf360c" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-28 M0,-10 L-5,-16 M0,-10 L5,-16 M0,-20 L-4,-24 M0,-20 L4,-24" stroke="#bf360c" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(1050, 60) rotate(-30)"><path d="M0,0 L-8,-12 L-4,-12 L-12,-22 L-5,-20 L-8,-30 L0,-22 L8,-30 L5,-20 L12,-22 L4,-12 L8,-12 Z" fill="url(#leafGold)" stroke="#bf360c" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-25 M0,-8 L-7,-16 M0,-8 L7,-16" stroke="#bf360c" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(1150, 65) rotate(10)"><path d="M0,0 Q-5,-8 -8,-15 Q-10,-20 -5,-25 Q-2,-28 0,-32 Q2,-28 5,-25 Q10,-20 8,-15 Q5,-8 0,0 Z" fill="url(#leafBrown)" stroke="#3e2723" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-30 M0,-12 L-4,-18 M0,-12 L4,-18" stroke="#3e2723" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(1250, 60) rotate(-45)"><path d="M0,0 L-8,-12 L-4,-12 L-12,-22 L-5,-20 L-8,-30 L0,-22 L8,-30 L5,-20 L12,-22 L4,-12 L8,-12 Z" fill="url(#leafRed)" stroke="#5a0000" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-25 M0,-8 L-7,-16 M0,-8 L7,-16" stroke="#5a0000" stroke-width="0.5" fill="none"/></g>
-        <g transform="translate(1350, 55) rotate(25)"><path d="M0,0 Q-6,-5 -8,-12 Q-10,-18 -6,-22 Q-2,-26 0,-30 Q2,-26 6,-22 Q10,-18 8,-12 Q6,-5 0,0 Z" fill="url(#leafOrange)" stroke="#bf360c" stroke-width="1" opacity="0.9"/><path d="M0,0 L0,-28 M0,-10 L-5,-16 M0,-10 L5,-16 M0,-20 L-4,-24 M0,-20 L4,-24" stroke="#bf360c" stroke-width="0.5" fill="none"/></g>
-      </svg>
+    <div class="footer-content">Информация актуальна на 2026 год</div>
+    <div class="pwa-panel">
+      <div class="pwa-qr" id="site-qr" aria-label="QR-код сайта"></div>
+      <div>
+        <h3 style="margin-bottom:8px">Откройте сайт на телефоне</h3>
+        <p style="max-width:440px;color:var(--text-dim);margin-bottom:12px">Отсканируйте QR-код. На поддерживаемом устройстве сайт можно добавить на главный экран и запускать как приложение.</p>
+        <button class="pwa-install-btn" id="pwa-install" type="button">＋ Установить приложение</button>
+      </div>
     </div>
   </footer>
 </div>
@@ -1562,11 +1596,13 @@
 // ==========================================
 (function(){
   const field = document.getElementById('particle-field');
+  const heroField = document.getElementById('hero-particle-field');
   const controls = document.querySelectorAll('#precip-controls span');
   let currentMode = 'both';
   function createParticles() {
     field.innerHTML = '';
-    for(let i=0; i<20; i++){
+    if (heroField) heroField.innerHTML = '';
+    for(let i=0; i<32; i++){
       let type = currentMode;
       if (type === 'both') type = Math.random() > 0.5 ? 'leaf' : 'snow';
       const p = document.createElement('div');
@@ -1577,6 +1613,12 @@
       p.style.animationDelay = Math.random() * 10 + 's';
       p.style.fontSize = (Math.random() * 15 + 10) + 'px';
       field.appendChild(p);
+      if (heroField) {
+        const hp = p.cloneNode(true);
+        hp.style.left = Math.random() * 100 + '%';
+        hp.style.animationDuration = (Math.random() * 8 + 8) + 's';
+        heroField.appendChild(hp);
+      }
     }
   }
   function updateControls() {
@@ -1821,6 +1863,43 @@
       resultContainer.classList.add('visible');
     });
   }
+})();
+
+// ==========================================
+// 10a. КАРТА РАЙОНА — ЗАГРУЗКА ПО НАЖАТИЮ
+// ==========================================
+(function(){
+  const button = document.getElementById('open-area-map');
+  const panel = document.getElementById('map-open-panel');
+  const container = document.getElementById('area-map-container');
+  if (!button || !container) return;
+  button.addEventListener('click', () => {
+    if (!container.querySelector('iframe')) {
+      const frame = document.createElement('iframe');
+      frame.src = 'https://yandex.ru/map-widget/v1/?ll=37.495325%2C55.793912&z=15.5';
+      frame.title = 'Карта района Октябрьское Поле';
+      frame.loading = 'lazy';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'no-referrer-when-downgrade';
+      container.appendChild(frame);
+    }
+    container.hidden = false;
+    panel.hidden = true;
+  });
+})();
+
+// ==========================================
+// 10b. ПОДСВЕТКА КАРТОЧЕК ПРИ НАЖАТИИ
+// ==========================================
+(function(){
+  const selectors = '.infra-card, .person-card, .route-card, .fact-card, .street-card, .timeline-item';
+  document.addEventListener('click', (event) => {
+    const card = event.target.closest(selectors);
+    if (!card) return;
+    card.classList.add('is-tapped');
+    clearTimeout(card._tapHighlightTimer);
+    card._tapHighlightTimer = setTimeout(() => card.classList.remove('is-tapped'), 1100);
+  });
 })();
 
 // ==========================================
@@ -2152,14 +2231,79 @@
   updateFavBtns();
 })();
 
-// ==========================================
-// 15. SERVICE WORKER
-// ==========================================
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+
+// PWA: QR-код строится из фактического адреса опубликованного сайта.
+(function(){
+  const qrBox = document.getElementById('site-qr');
+  const installBtn = document.getElementById('pwa-install');
+  let installPrompt = null;
+
+  function renderQr() {
+    if (!qrBox) return;
+    const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (location.protocol === 'file:' || isLocal) {
+      qrBox.textContent = 'QR-код появится после публикации сайта по адресу хостинга.';
+      qrBox.style.width = 'min(260px, 100%)';
+      qrBox.style.height = 'auto';
+      qrBox.style.padding = '12px';
+      return;
+    }
+    const url = location.href.split('#')[0];
+    const sources = [
+      'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
+      'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
+    ];
+    let index = 0;
+    const loadLibrary = () => {
+      if (window.QRCode) {
+        qrBox.innerHTML = '';
+        new window.QRCode(qrBox, { text:url, width:116, height:116, colorDark:'#111111', colorLight:'#ffffff', correctLevel:window.QRCode.CorrectLevel.M });
+        return;
+      }
+      if (index >= sources.length) {
+        qrBox.textContent = 'Не удалось загрузить генератор QR-кода. Проверьте подключение к интернету.';
+        qrBox.style.width = 'min(260px, 100%)';
+        qrBox.style.height = 'auto';
+        qrBox.style.padding = '12px';
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = sources[index++];
+      script.onload = loadLibrary;
+      script.onerror = loadLibrary;
+      document.head.appendChild(script);
+    };
+    loadLibrary();
+  }
+  renderQr();
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    if (installBtn) installBtn.hidden = false;
   });
-}
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    if (installBtn) installBtn.textContent = '✓ Приложение установлено';
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!installPrompt) {
+        alert('На iPhone/iPad нажмите «Поделиться» → «На экран Домой». В Android откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран». Для установки нужен HTTPS.');
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+    });
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .catch(err => console.warn('Service worker не зарегистрирован:', err));
+    });
+  }
+})();
 </script>
 </body>
 </html>
